@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>시각장애인 디지털 이용 경험 설문 원문</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f4f6fb;
+  --white: #ffffff;
+  --border: #e3e8f0;
+  --text: #1a202c;
+  --text-sub: #4a5568;
+  --muted: #718096;
+
+  --gen: #3b5bdb;
+  --gen-light: #eef1fd;
+  --gen-mid: #748ffc;
+
+  --ut: #d6336c;
+  --ut-light: #fff0f5;
+  --ut-mid: #f783ac;
+
+  --ok: #34A853;
+  --mild: #FBBC04;
+  --bad: #EA4335;
+  --fail: #7B61FF;
+
+  --radius: 12px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b5bdb 60%, #5c7cfa 100%);
+  padding: 48px 24px 36px;
+  color: #fff;
+}
+.header-inner { max-width: 960px; margin: 0 auto; }
+.header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 8px; }
+.header p  { font-size: 13px; opacity: .8; }
+.badges { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.badge {
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 12px; font-weight: 500;
+}
+.badge.ut-badge { background: rgba(214,51,108,.3); border-color: rgba(247,131,172,.5); }
+
+/* ── TABS ── */
+.tab-bar {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 200;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.tab-inner { max-width: 960px; margin: 0 auto; display: flex; }
+.tab-btn {
+  padding: 16px 32px;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14px; font-weight: 600;
+  border: none; background: none;
+  cursor: pointer;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.on-gen { color: var(--gen); border-bottom-color: var(--gen); }
+.tab-btn.on-ut  { color: var(--ut);  border-bottom-color: var(--ut); }
+
+/* ── CONTENT ── */
+.wrap { max-width: 960px; margin: 0 auto; padding: 36px 16px 80px; }
+.panel { display: none; }
+.panel.show { display: block; }
+
+/* ── SECTION HEADING ── */
+.sec-head {
+  font-size: 13px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .8px;
+  color: var(--muted);
+  margin: 44px 0 18px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.sec-head:first-child { margin-top: 0; }
+
+/* ── QUESTION CARD ── */
+.qcard {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.q-meta {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 10px;
+}
+.q-num {
+  font-size: 11px; font-weight: 700;
+  border-radius: 5px;
+  padding: 3px 9px;
+  color: #fff;
+  flex-shrink: 0;
+}
+.gen .q-num { background: var(--gen); }
+.ut .q-num  { background: var(--ut); }
+
+.q-type {
+  font-size: 11px; font-weight: 600;
+  border-radius: 4px;
+  padding: 2px 8px;
+  flex-shrink: 0;
+}
+.type-single { background: #e8f5e9; color: #2e7d32; }
+.type-multi  { background: #fff3e0; color: #e65100; }
+.type-open   { background: #f3e5f5; color: #6a1b9a; }
+.type-likert { background: #e3f2fd; color: #1565c0; }
+
+.q-title {
+  font-size: 15px; font-weight: 600;
+  color: var(--text);
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+.q-note {
+  font-size: 12px; color: var(--muted);
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  background: var(--bg);
+  border-radius: 6px;
+}
+
+/* ── BAR LIST (single/multi) ── */
+.bar-list { display: flex; flex-direction: column; gap: 11px; }
+.bar-row {}
+.bar-top {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 5px;
+  gap: 12px;
+}
+.bar-label { font-size: 13px; color: var(--text); flex: 1; line-height: 1.4; }
+.bar-count {
+  font-size: 12px; font-weight: 700;
+  white-space: nowrap; flex-shrink: 0;
+}
+.gen .bar-count { color: var(--gen); }
+.ut  .bar-count { color: var(--ut); }
+.bar-track {
+  height: 10px; border-radius: 5px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.bar-fill { height: 100%; border-radius: 5px; }
+.gen .bar-fill { background: var(--gen-mid); }
+.ut  .bar-fill { background: var(--ut-mid); }
+
+/* ── CHART WRAPPER ── */
+.chart-box { position: relative; }
+.chart-box.h200 { height: 200px; }
+.chart-box.h240 { height: 240px; }
+.chart-box.h280 { height: 280px; }
+.chart-box.h320 { height: 320px; }
+.chart-box.h480 { height: 480px; }
+
+/* ── OPEN TEXT ── */
+.open-list { display: flex; flex-direction: column; gap: 10px; }
+.open-item {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 14px 16px 14px 18px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text-sub);
+  position: relative;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.open-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px; border-radius: 3px 0 0 3px;
+}
+.gen .open-item::before { background: var(--gen-mid); }
+.ut  .open-item::before { background: var(--ut-mid); }
+.resp-num {
+  display: inline-block;
+  font-size: 11px; font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+/* ── LIKERT STACKED ── */
+.likert-legend {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+.leg-dot  { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+/* ── GRID ── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 640px) { .g2 { grid-template-columns: 1fr; } }
+
+/* ── EMPTY ── */
+.empty { color: var(--muted); font-size: 13px; font-style: italic; padding: 8px 0; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1>📋 시각장애인 디지털 이용 환경 및 니즈 분석 결과 — 원문 데이터</h1>
+    <p>두 설문의 모든 질문과 응답을 그대로 수록합니다.</p>
+    <div class="badges">
+      <span class="badge">● 일반사용자 설문 · N=19 · 2026년 1–2월</span>
+      <span class="badge ut-badge">● UT사용자 설문 · N=8 · 2025년 11월</span>
+    </div>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <div class="tab-inner">
+    <button class="tab-btn on-gen" id="btn-gen" onclick="show('gen')">일반사용자 설문 (N=19)</button>
+    <button class="tab-btn"        id="btn-ut"  onclick="show('ut')">UT사용자 설문 (N=8)</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ==================== 일반사용자 패널 ==================== -->
+<div class="panel gen show" id="panel-gen">
+
+<div class="sec-head">A. 응답자 프로필</div>
+
+<!-- Q1 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q1</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">시각 장애 유형을 선택해 주세요.</div>
+  <div class="g2">
+    <div class="bar-list" id="g1"></div>
+    <div class="chart-box h200"><canvas id="gc1"></canvas></div>
+  </div>
+</div>
+
+<!-- Q2 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q2</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">연령대를 선택해 주세요.</div>
+  <div class="g2">
+    <div class="bar-list" id="g2"></div>
+    <div class="chart-box h200"><canvas id="gc2"></canvas></div>
+  </div>
+</div>
+
+<!-- Q3 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q3</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">화면 낭독 프로그램(스크린리더) 사용 빈도는 어느 정도인가요?</div>
+  <div class="g2">
+    <div class="bar-list" id="g3"></div>
+    <div class="chart-box h200"><canvas id="gc3"></canvas></div>
+  </div>
+</div>
+
+<!-- Q4 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q4</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">화면 낭독 프로그램 등 보조기술 사용 숙련도를 스스로 평가한다면?</div>
+  <div class="g2">
+    <div class="bar-list" id="g4"></div>
+    <div class="chart-box h200"><canvas id="gc4"></canvas></div>
+  </div>
+</div>
+
+<!-- Q5 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q5</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">스마트폰이나 PC를 쓸 때, 더 잘 보거나 듣기 위해 바꾼 기능이 있나요?</div>
+  <div class="q-note">중복 선택 · 응답 수 합산이 N보다 클 수 있음</div>
+  <div class="bar-list" id="g5"></div>
+</div>
+
+<div class="sec-head">B. 기기 및 스크린리더 환경</div>
+
+<!-- Q6 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q6</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">평소 사용하는 디지털 기기는 무엇인가요?</div>
+  <div class="g2">
+    <div class="bar-list" id="g6"></div>
+    <div class="chart-box h200"><canvas id="gc6"></canvas></div>
+  </div>
+</div>
+
+<!-- Q7 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q7</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">PC에서 주로 사용하는 화면 낭독 프로그램은 무엇인가요?</div>
+  <div class="g2">
+    <div class="bar-list" id="g7"></div>
+    <div class="chart-box h200"><canvas id="gc7"></canvas></div>
+  </div>
+</div>
+
+<!-- Q8 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q8</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">PC에서 주로 사용하는 웹브라우저는 무엇인가요?</div>
+  <div class="g2">
+    <div class="bar-list" id="g8"></div>
+    <div class="chart-box h200"><canvas id="gc8"></canvas></div>
+  </div>
+</div>
+
+<!-- Q9 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q9</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">평소에 스마트폰이나 태블릿도 함께 사용하고 계신가요?</div>
+  <div class="g2">
+    <div class="bar-list" id="g9"></div>
+    <div class="chart-box h200"><canvas id="gc9"></canvas></div>
+  </div>
+</div>
+
+<!-- Q10 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q10</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">사용하는 '모바일 기기'와 '화면 낭독 프로그램' 조합은 무엇인가요?</div>
+  <div class="q-note">중복 선택</div>
+  <div class="bar-list" id="g10"></div>
+</div>
+
+<!-- Q11 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q11</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">모바일에서 주로 사용하는 브라우저는 무엇인가요?</div>
+  <div class="g2">
+    <div class="bar-list" id="g11"></div>
+    <div class="chart-box h200"><canvas id="gc11"></canvas></div>
+  </div>
+</div>
+
+<div class="sec-head">C. 탐색 방법 및 설정</div>
+
+<!-- Q12 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q12</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">모바일 탐색 시 아이폰의 '로터' 또는 갤럭시의 '작업' 기능을 활용하시나요?<br><small style="font-weight:400;font-size:12px;color:#718096">(예: 두 손가락을 돌리거나 세 손가락으로 탭하여 항목을 변경하는 기능)</small></div>
+  <div class="g2">
+    <div class="bar-list" id="g12"></div>
+    <div class="chart-box h200"><canvas id="gc12"></canvas></div>
+  </div>
+</div>
+
+<!-- Q13 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q13</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">활용한다면 로터나 작업 기능에서 어떤 항목을 주로 쓰시나요?</div>
+  <div class="q-note">중복 선택</div>
+  <div class="bar-list" id="g13"></div>
+</div>
+
+<!-- Q14 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q14</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">최근 한두 달 사이, 화면 낭독 프로그램만을 사용하여 처음 방문한 곳에서 원하는 정보를 찾는 과정은 어떠했나요?</div>
+  <div class="g2">
+    <div class="bar-list" id="g14"></div>
+    <div class="chart-box h200"><canvas id="gc14"></canvas></div>
+  </div>
+</div>
+
+<!-- Q15 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q15</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">화면 낭독 프로그램 사용 시, 기본 설정 외에 '추가로 설정'하여 사용하는 기능은?</div>
+  <div class="q-note">중복 선택</div>
+  <div class="bar-list" id="g15"></div>
+</div>
+
+<!-- Q16 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q16</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">처음 방문 웹사이트나 앱에서 정보를 찾을 때, 주로 어떤 방법을 사용하시나요?</div>
+  <div class="q-note">가장 많이 쓰는 2가지 선택</div>
+  <div class="bar-list" id="g16"></div>
+</div>
+
+<!-- Q17 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q17</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">최근 일주일 동안, 제목(헤딩) 구조가 엉망이라 이용을 포기했던 적이 있나요?</div>
+  <div class="g2">
+    <div class="bar-list" id="g17"></div>
+    <div class="chart-box h200"><canvas id="gc17"></canvas></div>
+  </div>
+</div>
+
+<!-- Q18 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q18</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">내용을 탐색할 때 "영역 단위(랜드마크 또는 컨테이너)"로 건너뛰며 이동하는 기능을 얼마나 사용하시나요?</div>
+  <div class="g2">
+    <div class="bar-list" id="g18"></div>
+    <div class="chart-box h200"><canvas id="gc18"></canvas></div>
+  </div>
+</div>
+
+<div class="sec-head">D. 주요 장벽 및 이탈 패턴</div>
+
+<!-- Q19 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q19</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">웹과 앱을 통틀어 사용 중 겪은 '가장 불편한 요소'를 모두 선택해 주세요.</div>
+  <div class="q-note">중복 선택</div>
+  <div class="bar-list" id="g19"></div>
+</div>
+
+<!-- Q20 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q20</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">위와 같은 문제로 막혔을 때, 그 다음 어떻게 하셨나요?</div>
+  <div class="q-note">중복 선택</div>
+  <div class="bar-list" id="g20"></div>
+</div>
+
+<!-- Q21 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q21</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">디지털 서비스를 이용하다가 "이건 도저히 못 하겠다" 싶어서 결국 포기하게 되는 '1순위' 원인은 무엇인가요?</div>
+  <div class="bar-list" id="g21"></div>
+</div>
+
+<!-- Q22 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q22</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">정보 탐색이나 문제 해결을 위해 AI 도구(예: ChatGPT, Gemini, Be My Eyes, 구글 룩아웃 등)를 활용하시나요?</div>
+  <div class="g2">
+    <div class="bar-list" id="g22"></div>
+    <div class="chart-box h200"><canvas id="gc22"></canvas></div>
+  </div>
+</div>
+
+<div class="sec-head">E. 보조기술 학습 및 교육 수요</div>
+
+<!-- Q23 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q23</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">화면 낭독 프로그램이나 확대기 등 보조기술 사용법은 어떻게 배우셨나요?</div>
+  <div class="q-note">중복 선택</div>
+  <div class="bar-list" id="g23"></div>
+</div>
+
+<!-- Q24 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q24</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">보조기술에 새로운 기능이 추가되었을 때, 적응하는 데 있어 가장 큰 걸림돌은 무엇인가요?</div>
+  <div class="bar-list" id="g24"></div>
+</div>
+
+<!-- Q25 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q25</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">최근 한 달간, 새로운 기능을 배우거나 막히는 문제를 해결하기 위해 스스로 검색하거나(유튜브, 매뉴얼 등) 커뮤니티에 물어본 적이 있나요?</div>
+  <div class="g2">
+    <div class="bar-list" id="g25"></div>
+    <div class="chart-box h200"><canvas id="gc25"></canvas></div>
+  </div>
+</div>
+
+<!-- Q26 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q26</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">(필요하다면) 어떤 교육이나 지원이 가장 필요한가요?</div>
+  <div class="q-note">중복 선택</div>
+  <div class="bar-list" id="g26"></div>
+</div>
+
+<div class="sec-head">F. 자유응답 — 사용자 목소리</div>
+
+<!-- Q27 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q27</span><span class="q-type type-open">서술형</span></div>
+  <div class="q-title">서비스 접근성이 좋아진다면, 새롭게(또는 스스로) 시도해 보고 싶은 활동이 있나요?<br><small style="font-weight:400;font-size:12px;color:#718096">(예: 배달 앱 주문, 웹툰 감상, 은행 업무, 온라인 강의, 여행 예약 등)</small></div>
+  <div class="open-list" id="g27"></div>
+</div>
+
+<!-- Q28 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q28</span><span class="q-type type-open">서술형</span></div>
+  <div class="q-title">접근성 지원이 잘 되어 있어 이용하기 편했던 웹사이트나 앱 또는 기능을 추천해 주세요.</div>
+  <div class="open-list" id="g28"></div>
+</div>
+
+<!-- Q29 -->
+<div class="qcard gen">
+  <div class="q-meta"><span class="q-num">Q29</span><span class="q-type type-open">서술형</span></div>
+  <div class="q-title">마지막으로, 서비스를 만드는 개발자들에게 꼭 전달하고 싶은 제안이나 경험이 있다면 자유롭게 작성해 주세요.</div>
+  <div class="open-list" id="g29"></div>
+</div>
+
+</div><!-- end gen panel -->
+
+
+<!-- ==================== UT 패널 ==================== -->
+<div class="panel ut" id="panel-ut">
+
+<div class="sec-head">A. 응답자 프로필</div>
+
+<!-- UQ1 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q1</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">본인에게 해당되는 항목을 선택해 주세요.</div>
+  <div class="g2">
+    <div class="bar-list" id="u1"></div>
+    <div class="chart-box h200"><canvas id="uc1"></canvas></div>
+  </div>
+</div>
+
+<!-- UQ2 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q2</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">추가로 본인에게 해당되는 항목을 모두 선택해 주세요.</div>
+  <div class="q-note">복수 선택 가능 · 이 문항은 응답이 없습니다.</div>
+  <div class="empty">– 응답 없음 –</div>
+</div>
+
+<!-- UQ3 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q3</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">현재 연령대를 선택해 주세요.</div>
+  <div class="g2">
+    <div class="bar-list" id="u3"></div>
+    <div class="chart-box h200"><canvas id="uc3"></canvas></div>
+  </div>
+</div>
+
+<!-- UQ4 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q4</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">화면낭독 프로그램을 함께 사용하시나요?</div>
+  <div class="q-note">저시력 응답자만 해당 문항에 응답 (N=3)</div>
+  <div class="g2">
+    <div class="bar-list" id="u4"></div>
+    <div class="chart-box h200"><canvas id="uc4"></canvas></div>
+  </div>
+</div>
+
+<!-- UQ5 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q5</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">자주 사용하는 접근성 설정 또는 보조 기기를 모두 선택해 주세요.</div>
+  <div class="q-note">중복 선택 가능</div>
+  <div class="bar-list" id="u5"></div>
+</div>
+
+<div class="sec-head">B. PC 환경</div>
+
+<!-- UQ6 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q6</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">PC에서 주로 사용하는 화면낭독 프로그램은 무엇인가요?</div>
+  <div class="g2">
+    <div class="bar-list" id="u6"></div>
+    <div class="chart-box h200"><canvas id="uc6"></canvas></div>
+  </div>
+</div>
+
+<!-- UQ7 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q7</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">PC에서 주로 사용하는 브라우저는 무엇인가요?</div>
+  <div class="g2">
+    <div class="bar-list" id="u7"></div>
+    <div class="chart-box h200"><canvas id="uc7"></canvas></div>
+  </div>
+</div>
+
+<!-- UQ8 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q8</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">점자 디스플레이를 사용하시나요?</div>
+  <div class="g2">
+    <div class="bar-list" id="u8"></div>
+    <div class="chart-box h200"><canvas id="uc8"></canvas></div>
+  </div>
+</div>
+
+<!-- UQ9 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q9</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">PC에서 자주 사용하는 접근성 기능(손쉬운 사용 설정)을 모두 선택해 주세요.</div>
+  <div class="q-note">복수 선택 가능</div>
+  <div class="bar-list" id="u9"></div>
+</div>
+
+<div class="sec-head">C. 모바일 환경</div>
+
+<!-- UQ10 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q10</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">주로 사용하는 모바일 기기를 선택해 주세요.</div>
+  <div class="g2">
+    <div class="bar-list" id="u10"></div>
+    <div class="chart-box h200"><canvas id="uc10"></canvas></div>
+  </div>
+</div>
+
+<!-- UQ11 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q11</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">모바일 화면낭독 프로그램 사용 경험이 있나요?</div>
+  <div class="g2">
+    <div class="bar-list" id="u11"></div>
+    <div class="chart-box h200"><canvas id="uc11"></canvas></div>
+  </div>
+</div>
+
+<!-- UQ12 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q12</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">모바일에서 주로 사용하는 화면낭독 프로그램은 무엇인가요?</div>
+  <div class="g2">
+    <div class="bar-list" id="u12"></div>
+    <div class="chart-box h200"><canvas id="uc12"></canvas></div>
+  </div>
+</div>
+
+<!-- UQ13 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q13</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">모바일에서 자주 사용하는 브라우저는 무엇인가요?</div>
+  <div class="g2">
+    <div class="bar-list" id="u13"></div>
+    <div class="chart-box h200"><canvas id="uc13"></canvas></div>
+  </div>
+</div>
+
+<!-- UQ14 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q14</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">모바일에서 자주 사용하는 손쉬운 사용(접근성 설정) 기능을 모두 선택해 주세요.</div>
+  <div class="q-note">복수 선택 가능</div>
+  <div class="bar-list" id="u14"></div>
+</div>
+
+<div class="sec-head">D. 보조기술 학습 및 교육</div>
+
+<!-- UQ15 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q15</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">화면낭독기나 손쉬운 사용 기능은 어떻게 배우셨나요?</div>
+  <div class="g2">
+    <div class="bar-list" id="u15"></div>
+    <div class="chart-box h200"><canvas id="uc15"></canvas></div>
+  </div>
+</div>
+
+<!-- UQ16 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q16</span><span class="q-type type-open">서술형</span></div>
+  <div class="q-title">새로운 접근성 기능(예: TalkBack 제스처가 추가 등)을 배울 때 가장 어려운 점은 무엇인가요?</div>
+
+  <div class="g2">
+    <div class="bar-list" id="u16"></div>
+    <div class="chart-box h240">
+      <canvas id="uc16_pie"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- UQ17 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q17</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">보조기술 관련 교육이나 지원이 필요하다고 느끼시나요?</div>
+  <div class="g2">
+    <div class="bar-list" id="u17"></div>
+    <div class="chart-box h200"><canvas id="uc17"></canvas></div>
+  </div>
+</div>
+
+<!-- UQ18 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q18</span><span class="q-type type-open">서술형</span></div>
+  <div class="q-title">보조기술 관련하여 어떤 교육이나 지원이 필요하다고 생각하셨나요?</div>
+  <div class="open-list" id="u18"></div>
+</div>
+
+<div class="sec-head">E. 스크린리더 사용 패턴</div>
+
+<!-- UQ19 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q19</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">화면낭독 프로그램 사용 빈도는 어느 정도인가요?</div>
+  <div class="g2">
+    <div class="bar-list" id="u19"></div>
+    <div class="chart-box h200"><canvas id="uc19"></canvas></div>
+  </div>
+</div>
+
+<!-- UQ20 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q20</span><span class="q-type type-open">서술형</span></div>
+  <div class="q-title">화면낭독 프로그램의 기본 설정 외에 추가 설정하여 사용하고 있는 항목은?<br><small style="font-weight:400;font-size:12px;color:#718096">(예: 센스리더-문장부호 읽기 설정, 보이스오버-이미지설명 끄기 등)</small></div>
+  <div class="open-list" id="u20"></div>
+</div>
+
+<!-- UQ21 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q21</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">본인의 숙련도를 스스로 평가한다면?</div>
+  <div class="g2">
+    <div class="bar-list" id="u21"></div>
+    <div class="chart-box h200"><canvas id="uc21"></canvas></div>
+  </div>
+</div>
+
+<!-- UQ22 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q22</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">주로 어떤 목적으로 디지털 콘텐츠를 이용하시나요?</div>
+  <div class="q-note">복수 선택 3개까지</div>
+  <div class="bar-list" id="u22"></div>
+</div>
+
+<div class="sec-head">F. 탐색 방법</div>
+
+<!-- UQ23 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q23</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">페이지 탐색 시 "영역 단위(랜드마크 또는 컨테이너)" 탐색 기능을 얼마나 자주 사용하시나요?</div>
+  <div class="g2">
+    <div class="bar-list" id="u23"></div>
+    <div class="chart-box h200"><canvas id="uc23"></canvas></div>
+  </div>
+</div>
+
+<!-- UQ24 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q24</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">정보가 많은 페이지에서 원하는 내용을 찾을 때 어떤 방법을 주로 사용하시나요?</div>
+  <div class="q-note">2개까지 선택</div>
+  <div class="bar-list" id="u24"></div>
+</div>
+
+<!-- UQ25 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q25</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">본문 탐색 시 제목 수준(헤딩 레벨 1, 2, 3 등) 정보는 탐색에 얼마나 유용한가요?</div>
+  <div class="g2">
+    <div class="bar-list" id="u25"></div>
+    <div class="chart-box h200"><canvas id="uc25"></canvas></div>
+  </div>
+</div>
+
+<!-- UQ26 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q26</span><span class="q-type type-single">단일선택</span></div>
+  <div class="q-title">모바일에서 콘텐츠 탐색 시 아이폰의 로터 기능 또는 갤럭시의 작업 기능을 사용하시나요?</div>
+  <div class="g2">
+    <div class="bar-list" id="u26"></div>
+    <div class="chart-box h200"><canvas id="uc26"></canvas></div>
+  </div>
+</div>
+
+<div class="sec-head">G. 항목별 탐색 경험 평가 (개별 결과)</div>
+<!-- individual likert cards -->
+<div id="likert-individual"></div>
+
+<div class="sec-head">H. 어려움 및 대응 행동</div>
+
+
+<!-- UQ40 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q40</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">화면낭독프로그램 사용 중 자주 겪는 어려움을 모두 선택해 주세요.</div>
+  <div class="q-note">복수 선택 가능</div>
+  <div class="bar-list" id="u40"></div>
+</div>
+
+<!-- UQ41 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q41</span><span class="q-type type-multi">복수선택</span></div>
+  <div class="q-title">접근성 문제로 인해 어떤 행동을 하셨나요?</div>
+  <div class="q-note">복수 선택 가능</div>
+  <div class="bar-list" id="u41"></div>
+</div>
+
+<div class="sec-head">I. 자유응답 — 사용자 목소리</div>
+
+<!-- UQ42 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q42</span><span class="q-type type-open">서술형</span></div>
+  <div class="q-title">서비스 접근성이 좋아진다면, 시도해 보고 싶은 서비스나 활동이 있나요?<br><small style="font-weight:400;font-size:12px;color:#718096">(예: 스스로 은행 업무 처리, 온라인 강의 수강, 여행 정보 검색 등)</small></div>
+  <div class="open-list" id="u42"></div>
+</div>
+
+<!-- UQ43 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q43</span><span class="q-type type-open">서술형</span></div>
+  <div class="q-title">화면낭독프로그램이나 손쉬운 사용 기능을 통해 가장 이용하기 편했던 기능, 앱 또는 웹사이트가 있다면 알려주세요.</div>
+  <div class="open-list" id="u43"></div>
+</div>
+
+<!-- UQ44 -->
+<div class="qcard ut">
+  <div class="q-meta"><span class="q-num">Q44</span><span class="q-type type-open">서술형</span></div>
+  <div class="q-title">디지털 서비스 개선을 위해 제안하거나 공유하고 싶은 경험이 있다면 작성해 주세요.</div>
+  <div class="open-list" id="u44"></div>
+</div>
+
+</div><!-- end ut panel -->
+</div><!-- end wrap -->
+
+<script>
+Chart.defaults.font.family = 'Noto Sans KR';
+
+function show(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
+  document.getElementById('panel-' + tab).classList.add('show');
+  document.getElementById('btn-gen').className = 'tab-btn' + (tab==='gen' ? ' on-gen' : '');
+  document.getElementById('btn-ut' ).className = 'tab-btn' + (tab==='ut'  ? ' on-ut'  : '');
+}
+
+/* ── helpers ── */
+const GEN_COLORS = ['#748ffc','#4dabf7','#63e6be','#ffd43b','#ff8787','#cc5de8','#f783ac','#94d82d','#ffa94d','#4263eb'];
+const UT_COLORS  = ['#f783ac','#fa5252','#ff922b','#fcc419','#a9e34b','#38d9a9','#74c0fc','#e599f7','#66d9e8','#ff6b6b'];
+
+function mkBars(containerId, data, total, isUT) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const sorted = Object.entries(data).sort((a,b)=>b[1]-a[1]);
+  const color = isUT ? '#f783ac' : '#748ffc';
+el.innerHTML = sorted.map(([label, count]) => {
+    // Math.round 대신 toFixed(1)을 사용하여 소수점 첫째 자리까지 표시
+    const pct = total ? (count / total * 100).toFixed(1) : 0;
+    return `<div class="bar-row">
+      <div class="bar-top">
+        <span class="bar-label">${label}</span>
+        <span class="bar-count">${count}명 (${pct}%)</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
+    </div>`;
+  }).join('');
+}
+function mkOpenTexts(containerId, arr) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (!arr || arr.length === 0) { el.innerHTML = '<div class="empty">– 응답 없음 –</div>'; return; }
+  el.innerHTML = arr.map((t, i) => `
+    <div class="open-item">
+      <div class="resp-num">응답 ${i+1}</div>
+      ${escHtml(t)}
+    </div>`).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function mkPie(canvasId, data, colors) {
+  const el = document.getElementById(canvasId);
+  if (!el) return;
+  const entries = Object.entries(data).sort((a,b)=>b[1]-a[1]);
+  new Chart(el, {
+    type: 'doughnut',
+    data: {
+      labels: entries.map(([k,v])=>`${k} (${v}명)`),
+      datasets: [{ data: entries.map(e=>e[1]), backgroundColor: colors, borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '52%',
+      plugins: {
+        legend: { position: 'bottom', labels: { font:{size:11}, padding:8, boxWidth:12 } }
+      }
+    }
+  });
+}
+
+/* ── GENERAL SURVEY DATA ── */
+const G = {
+  q1:  {'저시력':9,'전맹':10},
+  q2:  {'20대':4,'30대':3,'40대':9,'50대':3},
+  q3:  {'매일 사용':16,'주 3~5회 사용':2,'주 1~2회 사용':1},
+  q4:  {'보통 (일상적인 웹/앱 이용에 문제없음)':14,'매우 능숙 (거의 모든 기능을 자유자재로 활용)':4,'익숙하지 않음 (기본 기능 외에는 사용이 어려움)':1},
+  q5:  {'화면 낭독 프로그램':12,'블루투스 키보드 (외부 입력장치 추가)':8,'다크 모드':6,'글자 크기 조절':6,'진동, 음성 알림 보조':6,'글자 굵게 표시':5,'화면 확대':4,'고대비 모드':4,'키보드 단축키 및 제스처 커스터마이징':4,'별도 사용 기능 없음':3,'화면 확대 / 제스쳐 확대':1,'글자 크기 확대':1,'고대비 모드(색상 반전 포함)':1,'키보드 단축키 / 제스처 커스터마이징':1,'이미지 설명 끄기 (이미지 대체 텍스트 없을 때)':1,'점자 디스플레이 (예: 한소네)':1,'색상 반전':1},
+  q6:  {'PC와 모바일 모두 사용':18,'모바일(스마트폰)만 주로 사용':1},
+  q7:  {'센스리더(Sense Reader)':14,'VoiceOver(Mac)':1,'NVDA':1,'JAWS':1,'보이스오버, 선택항목 말하기 등 부분적으로 텍스트를 읽어주는 기능':1},
+  q8:  {'크롬(Chrome)':14,'인터넷 익스플로러(Internet Explorer)':3,'엣지(Edge)':1},
+  q9: {'네, 사용합니다': 18},
+  q10: {'아이폰 - VoiceOver':16,'갤럭시 - TalkBack':6,'아이패드 - VoiceOver':5,'갤럭시탭 - TalkBack':1},
+  q11: {'사파리(Safari)':10,'크롬(Chrome)':4,'네이버(Naver)':3,'인터넷(갤럭시 기본)':2},
+  q12: {'기본적인 기능만 가끔 사용한다':9,'적극적으로 사용한다':8,'기능은 알지만 사용하지 않는다':2},
+  q13: {
+    '말하기 속도 조절': 11,
+    '탐색 단위 변경 (머리말/헤딩, 링크, 랜드마크 등)': 10,
+    '동작/편집 (복사, 붙여넣기, 활성화 등)': 10,
+    '읽기 단위 변경 (글자, 단어, 줄, 문단 등)': 9,
+    '앱에서 제공하는 기능 (예: 카톡 공감하기 등)': 9,
+    '언어 변경 (한국어/영어 등 TTS 변경)': 3,
+    '사용 안 함': 1
+  },
+  q14: {'시간은 걸리지만 혼자서 찾을 수 있다':8,'대부분 혼자서 찾을 수 있다':7,'일부는 찾을 수 있으나, 어려운 경우가 많다':4},
+  q15: {'추가 설정 없이 기본 상태로 사용':8,'단축키 또는 제스처 커스터마이징':6,'문장부호, 특수 문자 읽기 켜기':7,'title 속성 제공 (툴팁 읽기 등)':5,'자동 업데이트 해제':3,'이미지 설명 끄기 (예: 모바일에서 이미지를 읽어주는 기능)':2,'이미지 설명 끄기 (이미지 대체 텍스트 없을 때)':1,'레이블(이름)이 없는 항목에 직접 이름 붙이기 (사용자 정의 레이블/사전 기능)':1},
+  q16: {'제목(헤딩) 단위로 건너뛰며 탐색':13,'처음부터 순서대로 듣기':8,'검색 기능 활용':8,'AI 기반 요약, 검색 도구 활용':2,'링크 목록만 모아서 탐색':1},
+  q17: {'아니요, 불편하긴 했지만 어떻게든 참고 사용했습니다.':8,'아니요, 최근 일주일간은 그런 적이 없습니다.':5,'네, 여러 번 있었습니다':3,'네, 한두 번 정도 경험했습니다.':2,'자주':1},
+  q18: {'가끔 사용':7,'자주 사용':6,'사용하지 않음':3,'드물게':3},
+  q19: {'대체 텍스트: 이미지에 설명이 없거나 "이미지1" 등으로만 읽어줌':14,'캡챠 문제: 보안 문자 입력, 이미지 인증을 해결할 수 없음':12,'입력 서식: 입력창 레이블이 없거나, 오류 내용이 무엇인지 안 읽어줌':10,'변경된 상태 알기 어려움: 메뉴가 열렸는지, 팝업이 떴는지 알 수 없음':10,'초점 이동 문제: 갑자기 초점이 엉뚱한 곳으로 튀거나 갇혀버림':10,'시각적 가독성: 명도 대비가 낮거나, 확대 시 글자가 깨지거나 겹침':7,'구조 이해: 제목(헤딩)으로 본문 내용을 건너뛸 수 없음':7,'음성 피드백: 동일 내용이 중복되거나 지연되어 전달됨':6,'자동 재생: 원치 않는 동영상이나 배너 소리가 낭독 음성과 겹침':4,'본인 인증 어려움: 패스(PASS), 아이핀, 공동인증서 등':4,'다크모드 미지원: 눈부심 방지를 위한 다크모드가 없거나 불완전함':3,'상태 알림 부재: 메뉴가 열렸는지, 팝업이 떴는지 알 수 없음':1,'구조화 미비: 제목(헤딩)으로 본문 내용을 건너뛸 수 없음':1,'기능키 사용제한으로 반복적인 팝업 노출이나 진행 중단':1},
+  q20: {'대체 가능한 다른 앱이나 사이트를 찾는다':12,'가족이나 지인에게 도움을 요청한다':11,'AI 도구 등을 이용해 해결한다':5,'고객센터에 민원을 넣거나 의견을 보낸다':1,'해당 서비스 이용을 즉시 포기(중단)한다':1},
+  q21: {'결제 및 주문 단계':5,'본인 인증 단계 (통신사 인증, 캡챠 등)':4,'회원가입 및 로그인 단계':3,'콘텐츠의 상세 내용을 읽는 단계':2,'원하는 정보를 찾는 검색 단계':2,'없음':1,'버튼이나 체크상자 등 컨트롤이 안되거나 구조가 복잡할 때':1},
+  q22: {'자주 활용한다':8,'가끔 활용한다':7,'거의 활용하지 않는다':2,'활용한 적 없다':1,'개인정보가 불안해서 안쓴다.':1},
+  q23: {'혼자 학습 (독학, 매뉴얼 읽기 등)':11,'시각장애인 교육기관 수강':9,'지인 및 커뮤니티의 도움':6,'온라인 영상 및 자료 (유튜브 등)':1},
+  q24: {'한국어 공식 정보 및 매뉴얼 부족':6,'설명이 "시각 중심(화면을 보세요 등)"으로 되어 있음':5,'따라 할 수 있는 예제 및 실습 부족':3,'학습할 시간 부족':2,'업데이트를 하지 않거나, 새로운 기능을 굳이 사용하지 않음':2,'새로운 기능이 나왔는지 모름':1},
+  q25: {'네, 찾아보거나 물어본 적이 있습니다.':12,'아니요, 그냥 기존에 쓰던 기능만 썼습니다.':5,'아니요, 딱히 배울 필요가 없었습니다.':1,'매우 필요':1},
+  q26: {'업데이트 및 변경 사항에 대한 빠른 설명':11,'금융·공공 서비스 등 실생활 앱 실습 교육':11,'개인 기기 환경 맞춤 설정 지원':5,'기본 조작 및 탐색 교육':3,'어떤 교육을 어디서 받을 수 있는지 안내 제공 필요':1,'필요 없음':1,'최신 기술 체험 기회(업데이트나 최신 기능 탑재 기기 지원)':1},
+  q27_open: [
+    '은행 업무 및 쇼핑',
+    '은행 업무',
+    '자유로운 동영상 편집 및 효과 설정 등',
+    '웹툰 감상, 사진 감상, 온라인 강의 시청',
+    '웹툰 감상~ 지인들이 재미있다고 추천하는 웹툰을 보고 싶어요~',
+    '지도 앱의 안내만을 통해 원하는 곳에 타인의 도움 없이 이동하고 싶습니다.',
+    '예시 전부',
+    '은행업무와 국세 납부등의 금융관련업무를 스스로 해결해 보고 싶고,\N주식주문,코인주문등 재테크 업무에 활용해 보고 싶음',
+    '편안한쇼핑, 여행정보 습득',
+    '어떤 방법을 써서라도 하고싶은 영역의 일들은 해결하고 있으나 비장애인들이 쉽게 이용하는 앱을 사용할 수 없을 때 매우 우울합니다.\n예를 들어 배달 앱을 활용할 때 비장애인들은 가장 쿠폰을 많이 주는 앱을 선택해서 이용하면 되는데 시각장애인 특히 전맹의 경우 접근성이 좋은 앱만을 어쩔 수 없이 선택해서 주문해야하는건 매우 불합리하다고 생각합니다.',
+    '질문에 대한 적절한 답은 아니지만 특별히 하고싶은 일이 있다기보다는 접근성을 준수한 앱들이 많아져서 전맹도 선택에 자유를 누리고싶어요.',
+    '없음',
+    '웹툰 감상',
+    '여행에 관련된 호텔검색및 항공예약 기타 맛집 검색등,\n세금납부및 은행업무 그리고 주식종목 검색및 관련회사 회계자료나 공시자료 등 활용하여 주식투자,\n은행업무',
+    '대형 콘서트 및 프로 경기장 입장권을 예매해보고 싶다',
+    '웹툰 감상과 지도를 확인하여 이동',
+    '증권 업무, 여행 시 숙소 예약 등',
+    '스마트폰 게임이나 포토샵 같은 프로그램 이용',
+    '아직은 없습니다.'
+  ],
+  q28_open: [
+    '토스',
+    '기본 에 충실한 접근성 지원 및 디자인 구조가 가장 편리 함',
+    '쿠팡',
+    'gemini 앱 및 사이트',
+    '카카오톡 앱, 멜론 앱',
+    '카카오톡 안드로이드 고대비 모드가 있어서 눈부심이 심한 시각장애인이 사용하기에 아주 좋습니다',
+    '기억 안남',
+    '실로암포네',
+    '넓은마을',
+    '아이프리',
+    '금융 서비스',
+    '전맹 입장에서 접근성과 사용성은 동일하다고 생각하지 않습니다.\n접근성이 잘 되어있어도 사용성이 별로라 편리하지 않은 앱들도 존재하고 다소 접근성이 떨어지더라도 UI가 간단해서 쉽게 활용할 수 있는 앱도 있어서요.\n또한 자주 사용하다보니 익숙해서 편리하다고 느끼는 앱도 있습니다.\n각설하고 사용하는 서비스가 많아서 접근성과 사용성이 모두 좋은 앱을 갑자기 떠올리기는 어렵지만 아무래도 자주 사용하는 생성형AI 앱들이 상대적으로 접근성과 사용성이 좋은듯합니다.\n구글의 서비스들은 대부분 접근성이 좋은 편이나 PC로 접근했을 때 초보사용자에게는 웹 어플리케이션 형태라 교육이 많이 필요한 경우가 많습니다.\n일반 서비스들 중에는 카카오톡, 토스, 카카오뱅크, 네이버스토어 등이 100% 접근성을 만족하지는 않지만 좋은 서비스라 생각합니다.\n웹 사이트의 경우 공공 웹들은 기본적으로 사용할 수 있는 수준으로 제공하고있으나 민간 영역의 사이트들은 여전히 사용이 불편할 정도로 접근성을 준수하지 않고 있네요.',
+    '없음',
+    '개인적인 의견으로는 지그재그나 29센치 같은 앱들 정도의 접근성으로도 충분히 활용하기 편하다고 느꼈습니다. 물론 개선되어야할 부분들이 많지만 그 정도만 되어도 충분히 화면을 전혀 보지 않는 보이스오버 사용자가 검색이나 리뷰 확인, 장바구니에 상품을 담고 결제하는 데까지 어려움 없이 혼자 할 수 있어서 큰 불만 없이 사용했던 것 같습니다.',
+    '카카오톡이나 카카오 지하철 등이 다른 앱등에 비해 접근성이 괜찬았습니다.',
+    '유튜브, 토스, 카카오, 네이버',
+    '제미나이',
+    '아이폰 기본앱.',
+    '땡겨요 앱이 레이블이 잘 달려있어서 항목의 기능을 파악하는 데 수월했습니다.'
+  ],
+  q29_open: [
+    'os 업데이트 마다 발생하는 오류 문제를 빠르게 해결해 해줬으면 좋겠음',
+    '없습니다',
+    '개발 이후 테스트도 중요하지만 개발 과정에서의 접근성 및 사용성을 고려하기 위해 장애 유형별로 전문가를 참여시켜 접근성 및 사용성의 완성도를 높히면 좋을 것 같습니다. 이후 앱이나 사이트 개편 과정에서도 장애 유형별 전문가 집단을 초빙하여 업데이트 과정을 설명하고 접근성이나 사용성의 개선점을 같이 찾아보면서 상생할 수 잇으면 좋겠습니다.',
+    '적절한 레이블과 대체텍스트, 그리고 타이틀만 잘 달아주셔도 접근성이 반은 보장이 되는것 같습니다. 적절한 초점의 이동도 신경써주시면 감사하겠습니다!',
+    '카카오톡 pc버전 이 고대비를 지원하지 않고 다크모드도 없어서 눈부셔서 사용하기가 너무 어려워요',
+    '접근성 보장을 통해 시각장애인이 세상과 연결될 수 있기를 기원하며.,\n개발자 여러분의 노력이 시각장애인에게 제2의 눈이 될 수 있음을 기억해 주세요~',
+    '콘텐츠 배치의 일관성',
+    '여러 어려움이 있으시겠지만 넓은마을 이나 실로암포네 처럼 꼭 시각장애인에게 유용한 앱이 많아져서 활동영역이 넓어지는데 큰 기여를 ㅎ고 있다는 자부심을 가지고 개발을 해주셨으면 합니다. 항상 감사드립니다!',
+    '민디 바보',
+    '같은 말을 여러번 들으셨겠지만 기획 단계에서 보조기술들에 대한 검토를 해서 개발해주신다면 정보 접근성에서 가장 소외 받고있는 전맹 시각장애인들에게 많은 도움이 되리라 생각합니다.\n비장애인들이 1분만에 해결할 문제를 전맹의 경우 1시간만에 겨우 처리할 수 있다면 그 어려움은 말로 표현할 수 없다고 생각합니다.\n결코 눈을 감고 개발하라는 말씀을 드리는건 아닙니다. 다만 화면 읽기 프로그램이 동작하는 방식과 사용자들이 어떤 패턴으로 그 앱을 이용할 수 있는지 검토해주시고 개발해주셨으면하는 작은 바램이 있습니다.\n금융권 앱들의 경우 통장을 하나 만들려고해도 신분증 촬영, 패턴 입력 등 전맹이 작업하기 어려운 여러 장벽이 있습니다. 이는 모바일 접근성 지침에서는 위배가 아니나 전맹은 통장을 만들지도 못 하게 되는 원인이라 사실상 앱을 못 사용하는 경우입니다. 기술적으로 해결할 수 없는 문제가 아니지만 지침에서 문제가 아니면 해결할 생각이 없는 부분이라 많이 아쉽습니다.\n해결해야할 이슈들이 많지만 지금처럼 하나씩 지속적으로 관심을 가져 주시고 바꿔주시면 더 좋은 환경이 되리라 생각합니다. 많이 힘내셔서 더 좋은 접근성 환경 만들어주세요. 감사합니다.',
+    '없음',
+    '이 앱 혹은 사이트는 시각장애인들이 쓸 리 없을 거라고 생각할 수도 있지만 (폴라로이드 카메라 등과 연동해서 사용하는 앱 등) 전맹 시각장애인 중에서도 이런 앱을 사용하는 경우가 있고, 그럴 가능성을 배제하지 않고 개발 단계부터 접근성을 고려해주시면 좋을 것 같습니다',
+    '은행업무를 안전하게 할수 있는 어플이 정말 필요하지만 피싱이나 해킹의 위험 때문에 쉽지 않을것 같지만 그래도 실력있는 개발자분들의 노력으로 어느정도 활용 가능한 세상이 되면 좋겠습니다.',
+    '인공지능의 회원가입이나 활용이 쉬워졌으면 합니다.',
+    '모두가 사용할 수 있도록 접근성은 필수라는 점을 각인했으면 좋겠음.',
+    '본인이 사용하게 될 것이라고 생각하고 만들어주세요. 한국의 다수 제품들은 접근성이 매우 안 좋습니다. 저희도 이것을 지칭하는 다른 말이 없어 접근성이라고 지칭 하지만 단순 기능을 넘어 소리로만 내용을 파악하거나 소리와 내용을 함께봐야 간신히 전체화면의 내용을 알 수 있는 사람들이 있다는걸 잊지 말아주시고. 카카오 서비스들의 기능 또는 메뉴 하나하나는 접근이 되는데 기능 또는 메뉴의 이동의 흐름이 부드럽지 않습니다.',
+    '개발자들은 당사자가 아니라 공감하기 힘든 내용의 민원이 다수 발생할 수 있습니다. 비장애인 입장에서 별거 아닌 작은 수정만으로 실제 시각장애인 사용자들은 만족도가 크게 상승할 수 있는 것이 바로 접근성 분야가 아닌가 생각합니다.\n부디 당사자들의 입장에서 조금이라도 생각해보고 업무 진행해주시면 좋겠습니다.',
+    '개발과 연관된 업종에서 종사하고 있어 자주 느끼지만 개발자 다수는 접근성 이해가 전무하거나, 접근성과 무관한 내용을 접근성으로 포장하는 경향이 많음. 접근성은 사용할 수 없는 상황을 사용할 수 있도록 하는 것이고, 불편한건 편하게 하는 건 부가적이라고 생각 함. 불편을 먼저 챙기고 생색 하지 말고, 못하는 걸 찾아서 할 수 있게 한 후 불편한걸 해결해 주길 바람. 또한 접근성 사용자의 눈높이를 체험해보고 임해주길..',
+    '카카오 서비스를 사용하면 할수록 접근성에 대해 얼마나 많이 신경써주시고 계신지 체감할 수 있었습니다. 이용자를 생각해주시고 더 나은 서비스를 위해 고민해주셔서 감사합니다.'
+  ]
+ };
+
+/* ── UT DATA ── */
+const U = {
+  u1: {'저시력':3,'전맹':5},
+  u3: {'30대':5,'20대':2,'40대':1},
+  u4: {'가끔 사용':3},
+  u5: {'화면 낭독기':3,'화면 확대 및 제스쳐 확대':2,'고대비 모드(색상 반전 포함)':2,'화면 확대기':2,'다크 모드':2,'글자 굵게 표시':1,'글자 크기 확대':1,'블루투스 키보드':1},
+  u6: {'센스리더':5,'NVDA':2,'보조수단으로 NVDA 사용 중입니다.':1},
+  u7: {'크롬':6,'엣지':1,'파이어폭스':1},
+  u8: {'사용하지 않음':4,'가끔 사용':3,'항상 사용':1},
+  u9: {'고대비 모드':3,'화면 돋보기':3,'키보드 단축키 조정':2,'따로 사용하는 기능 없음':1,'나레이터 MSS 스크린리더를 보조적으로 사용하고 있습니다.':1,'스크린 리더':1,'화면 낭독 프로그램':1},
+  u10: {'아이폰':5,'갤럭시':3},
+  u11: {'예':8},
+  u12: {'VoiceOver':5,'TalkBack':2,'Jieshuo+':1},
+  u13: {'사파리':4,'크롬':4},
+  u14: {'화면 낭독 프로그램 (TalkBack, VoiceOver 등)':7,'화면 확대/제스처 확대':3,'고대비 모드(색상 반전 포함)':1,'글자 굵게 표시':1,'버튼 강조, 키보드 읽어주기':1,'글자 크기 확대':1,'진동, 음성 알림 보조':1,"'동작 줄이기'와 같은 애니메이션 효과를 줄이는 최적화 기술.":1},
+  u15: {'시각장애인 교육기관 수강':3,'독학(스스로 학습)':3,'지인 및 커뮤니티 도움':2},
+ u16_chart: {
+  '공식 정보 부족': 3,
+  '예제 및 실습 부족': 2,
+  '적응에 오랜 시간 소요': 1,
+  '근육 기억 의존 문제': 1,
+  '없음': 1
+},
+  u17: {'어느 정도 필요':5,'매우 필요':2,'필요하지 않다':1},
+  u18_open: [
+    '보조기술에 있는 여러 기능에 대한 설명이 제일 중요할 듯 합니다. 제스처와 함께 설명이 필요할 듯 합니다.',
+    '어느 정도 정리된 공식 교육 자료가 있으면 보조기술에 대해서 배우는 데 큰 도움이 될 것 같습니다.',
+    '보조기술의 다양한 환경에 대한 교육이 필요하다고 생각함. 저시력 대상으로도 많은 접근성 기능이 있지만 정보의 부재로 나에게 맞는 최적의 환경을 설정하기 어렵습니다.',
+    'iOS의 로터 동작, TalkBack 읽기 제어, 탐색 및 제스처 기능, 롱탭 메뉴 등의 사용법 교육이 필요해 보입니다. 아무리 접근성이 개선된 기기라도 사용법을 모르면 이용하기 어렵습니다.',
+    '1) 기기를 처음 구매하거나 시각장애 진단을 받은 "초기 단계"의 사용자에게 운영체제 또는 화면 낭독기 제조사나 통신사가 먼저 연락하여 기본적인 사용법을 안내하는 체계가 필요합니다.\n2) 앱 또는 서비스 업데이트 시, 접근성과 관련된 변경 사항이 있다면 이를 텍스트 기반으로 명확하게 공지해야 합니다.\n3) 서비스에 새로운 기능이 추가될 때, "화면을 보세요"나 "그림처럼" 같은 시각 중심 표현 대신 비시각적 방식("세 손가락으로 위로 쓸어올리세요" 등)으로 설명해야 합니다.',
+    '실습을 해보는 과정이 필요할 것 같아요. 저야 독학이니만큼 저에게 필요한 부분만 골라 배운 터라 모든 내용을 알고 있지는 않아요. 그리고 직접 해보면서 익히는 것이 중요합니다.'
+  ],
+  u19: {'매일 사용':6,'주 3-5회 사용':2},
+  u20_open: [
+    '따로 설정을 바꾸어 사용하지 않습니다.',
+    '보이스오버에서 영어 음성 추가하고, 로터에 이미지 설명과 구두점 항목 추가하여 필요 시에 조작하며 사용',
+    '따로 없음',
+    '이미지, 설명, 다이렉트 터치 기능, 미디어 화면 해설 기능 등',
+    '센스리더에서 모든 단축키를 Windows 기본 단축키 및 웹 브라우저 기본 단축키와 겹치지 않도록 변경함.',
+    '이미지 설명 끄기, 구두점 레벨 안 함',
+    '문장 부호 — 센스리더: 구두점 읽기, 특수문자 읽기',
+    '톡백 아이콘 자동 설명 — 레이블이 지정되지 않은 아이콘만 한 번 설정해 두고 잘 안 바꿔서 어떤 게 기본으로 제공되는 기능인지 기억이 잘 나지 않음.'
+  ],
+  u21: {'보통':6,'매우 능숙':2},
+  u22: {'금융, 결제':6,'쇼핑':5,'뉴스, 정보 검색':4,'공공서비스 이용(정부, 지자체 등)':4,'여가, 오락':3,'SNS, 커뮤니티':3,'교육, 학습':3,'교통 및 이동(모빌리티)':1,'교통 및 이동':1},
+  u23: {'자주 사용':3,'사용하지 않음':3,'드물게':1,'가끔 사용':1},
+  u24: {'제목(헤딩) 간 탐색':8,'검색 기능 사용':3,'임의탐색(한 손가락으로 탭하여 탐색)':1,'텍스트 단위 탐색 기능 사용함':1,'링크만 탐색':1,'버튼 기능 탐색 등 보조수단으로 사용하고 있습니다.':1,'페이지 제목 확인':1},
+  u25: {'매우 유용하다.':6,'다소 유용하다':2},
+  u26: {'사용한다':8},
+  // Likert Q27–Q39
+  likert: [
+    {q:'Q27 · 캡챠 (인증 이미지, 문자 등)',            ok:1, mild:4, bad:1, fail:2},
+    {q:'Q28 · 대화형 요소(메뉴, 팝업, 탭 등)',         ok:4, mild:3, bad:1, fail:0},
+    {q:'Q29 · 동일한 이름의 버튼, 링크 반복',          ok:2, mild:2, bad:4, fail:0},
+    {q:'Q30 · 예기치 않은 화면 변경(팝업, 자동 이동 등)', ok:0, mild:1, bad:7, fail:0},
+    {q:'Q31 · 키보드 접근성 부족',                     ok:0, mild:2, bad:3, fail:3},
+    {q:'Q32 · 설명이 누락되거나 부적절한 대체텍스트',   ok:0, mild:0, bad:5, fail:3},
+    {q:'Q33 · 복잡한 입력 양식(Form)',                 ok:0, mild:2, bad:6, fail:0},
+    {q:'Q34 · 제목(Heading)이 누락되거나 올바르지 않은 구조', ok:0, mild:2, bad:5, fail:1},
+    {q:'Q35 · 링크나 탐색 항목이 너무 많음',           ok:0, mild:4, bad:4, fail:0},
+    {q:'Q36 · 복잡한 데이터 테이블',                   ok:0, mild:2, bad:6, fail:0},
+    {q:'Q37 · 검색 기능을 제공하지 않거나, 접근이 불가능함', ok:0, mild:3, bad:3, fail:2},
+    {q:'Q38 · 본문 바로가기 링크 미제공',              ok:0, mild:5, bad:3, fail:0},
+    {q:'Q39 · 자동으로 변경 또는 갱신되는 배너나 텍스트', ok:0, mild:0, bad:6, fail:2},
+  ],
+  u40: {'이미지에 대체텍스트 없음':7,'버튼/링크 이름이 불명확':6,'음성 피드백이 중복/지연됨':5,'팝업/배너가 자동으로 뜸':5,'초점이 엉뚱한 곳으로 이동':4,'읽기 순서가 뒤섞임':4,'폼 입력 오류 위치 확인 어려움':3,'초점과 콘텐츠의 위치 불일치, 임의탐색 시 다른 정보 출력':1},
+  u41: {'가족/지인에게 도움 요청':5,'이용을 중단함':4,'다른 기기나 앱으로 전환':4,'신고 또는 의견 제시':3,'화면 확대 기능으로 내용 확인, 다른 기기 카메라로 확대하여 정보 확인':1,'저시력이라 낭독기 중단 시키고 화면확대 기능을 켜서 해결합니다.':1},
+  u42_open: [
+    '티켓 예매, 숙박 예약, 지도 이용',
+    '금융 앱 사용이 쉬워져서 좀 더 자신 있게 주식이나 투자를 할 수 있었으면 좋겠어요.',
+    '쇼핑하기 — 지인 도움 없이 원하는 물건 스스로 선택해 구매하기',
+    '게임이나 웹툰, 웹소설 등의 여가 생활을 즐기고 싶습니다.',
+    'Excel, Tableau, Power BI 같은 데이터 분석 도구에 접근하여, 단순 사무 보조가 아닌 데이터 분석가나 전략 기획자로 성장하고 싶습니다.',
+    '여행 계획 세우기',
+    '콘서트 좌석 예약',
+    '여행 정보 검색, 온라인 쇼핑 등 대부분의 상품들의 자세한 내용을 탐색하면 대체텍스트 없는 이미지들로만 나열되어 있는 경우가 매우 많습니다.'
+  ],
+ u43_open: [
+    '대체로 공공기관 사이트, 카카오톡',
+    'IOS 기본 탑재앱 또는 애플에서 제공하고 있는 기본앱 들이 유용하게 사용되고 있습니다. 다만, 기업, 공공 서비스등 개발된 서비스에 관해서는 접근성 개선율 제공이 부족하다 생각됩니다.',
+    '메이커스가 전반적으로 이용하기 편했던 것 같아요',
+    '없습니다.',
+    '토스',
+    "전맹 사용자가 가장 편하다고 느끼는 '모범 사례'는 화려하고 특별한 기능이 아닙니다. 오히려 기본 원칙을 충실히 지켜서, 사용자가 예측 가능하고 효율적으로 탐색할 수 있게 만든 기능, 앱, 웹사이트입니다. 1) Apple의 순정 앱 들은 VoiceOver(화면 낭독기)의 '로터' 기능을 잘 지원합니다. 이 앱들은 이 기능에 맞춰 제작되어 탐색 효율이 극대화됩니다. 또 이 앱들은 앱에서 오른쪽으로 쓸어넘겼을 때, 초점이 왼쪽 위에서부터 오른쪽 아래로, 시각적 순서와 논리적 순서가 일치 하게 이동합니다. 초점이 갑자기 화면 반대편으로 튀지 않아 혼란스럽지 않습니다. 2) 전맹 사용자는 H 키(제목 간 이동)를 눌러 페이지의 전체 구조를 5초 안에 파악합니다. 위키피디아는 '목차'의 모든 항목이 제목(H2, H3)으로 완벽하게 구현되어 있어, H 키만으로 원하는 섹션에 즉시 이동할 수 있습니다. 3) '본문 바로가기'는 페이지에 처음 진입했을 때 Tab 키를 한 번만 누르면, 수십 개의 반복적인 상단 메뉴를 건너뛰고 본문으로 바로 이동시켜 줍니다. 이는 시간을 극단적으로 절약해 줍니다. 대표적으로 BBC 뉴스가 있습니다.",
+    '지금 버전에는 없음.....',
+    '없음' // 총 8개를 맞추기 위한 마지막 응답값
+  ],
+  u44_open: [
+    '지도 앱 음성 지원 길 찾기',
+    '예전에 토스에서 복지관으로 직접 와서 화면낭독기 사용해서 토스 이용하기 교육을 진행한 적이 있는 것으로 알고 있어요. 그리고 피드백도 받고 같이 개선해 나가는 문화가 정말 좋았습니다. 서비스 제공자가 사용자 교육에도 책임을 지는 모습이 인상적이었습니다.',
+    '지침 관련 논의에 사용자 입장도 고려하면 좋겠음.',
+    '접근성 제공 및 개선이 의무화 되었으나 대한민국 법 테두리 안에서는 강제력이 없어 접근성 기능 제공이 더딘 편입니다. 과태료 처분 등 강제력 강화가 필요합니다.',
+    '1) 접근성은 "기획"과 "디자인" 단계에서 시작되어야 합니다.\n2) 접근성 인증 마크를 획득하는 것이 목표가 되어서는 안 됩니다. "장애인 사용자가 핵심 과업을 타인의 도움 없이 완료할 수 있는가"가 진짜 기준입니다.\n3) 기획자, 디자이너, 개발자가 10분만이라도 눈을 감거나 스크린 커튼을 켜고, PC에서는 키보드만으로, 모바일에서는 화면 낭독기만으로 자신의 서비스를 직접 써볼 수 있도록 해야 합니다.',
+    '없습니다.',
+    '화면 낭독기 버그를 지속적으로 수집해 개발사에 전달해 버그를 해결해 나가면 좋을 것 같아요.',
+    '신규 기능이 출시되기 전에 사용자가 먼저 테스트해보는 것이 의무화되었으면 좋겠습니다. QA 진행 시에도 이미 출시가 된 서비스를 테스트하는 경우가 있는데, 출시 전에 장애 유형별 사용자가 QA에 참여하는 문화가 정착되어야 합니다.'
+  ]
+};
+
+/* ── RENDER ── */
+
+// ── GENERAL ──
+mkBars('g1', G.q1, 19, false); mkPie('gc1', G.q1, GEN_COLORS);
+mkBars('g2', G.q2, 19, false); mkPie('gc2', G.q2, GEN_COLORS);
+mkBars('g3', G.q3, 19, false); mkPie('gc3', G.q3, GEN_COLORS);
+mkBars('g4', G.q4, 19, false); mkPie('gc4', G.q4, GEN_COLORS);
+mkBars('g5', G.q5, 19, false);
+mkBars('g6', G.q6, 19, false); mkPie('gc6', G.q6, GEN_COLORS);
+mkBars('g7', G.q7, 18, false); mkPie('gc7', G.q7, GEN_COLORS);
+mkBars('g8', G.q8, 18, false); mkPie('gc8', G.q8, GEN_COLORS);
+mkBars('g9', G.q9, 18, false); mkPie('gc9', G.q9, GEN_COLORS);
+mkBars('g10', G.q10, 19, false);
+mkBars('g11', G.q11, 19, false); mkPie('gc11', G.q11, GEN_COLORS);
+mkBars('g12', G.q12, 19, false); mkPie('gc12', G.q12, GEN_COLORS);
+mkBars('g13', G.q13, 18, false);
+mkBars('g14', G.q14, 19, false); mkPie('gc14', G.q14, GEN_COLORS);
+mkBars('g15', G.q15, 19, false);
+mkBars('g16', G.q16, 19, false);
+mkBars('g17', G.q17, 19, false); mkPie('gc17', G.q17, ['#34A853','#FBBC04','#EA4335','#7B61FF','#ae3ec9']);
+mkBars('g18', G.q18, 19, false); mkPie('gc18', G.q18, GEN_COLORS);
+mkBars('g19', G.q19, 19, false);
+mkBars('g20', G.q20, 19, false);
+mkBars('g21', G.q21, 19, false);
+mkBars('g22', G.q22, 19, false); mkPie('gc22', G.q22, GEN_COLORS);
+mkBars('g23', G.q23, 19, false);
+mkBars('g24', G.q24, 19, false);
+mkBars('g25', G.q25, 19, false); mkPie('gc25', G.q25, GEN_COLORS);
+mkBars('g26', G.q26, 19, false);
+mkOpenTexts('g27', G.q27_open);
+mkOpenTexts('g28', G.q28_open);
+mkOpenTexts('g29', G.q29_open);
+
+// ── UT ──
+mkBars('u1', U.u1, 8, true); mkPie('uc1', U.u1, UT_COLORS);
+mkBars('u3', U.u3, 8, true); mkPie('uc3', U.u3, UT_COLORS);
+mkBars('u4', U.u4, 3, true); mkPie('uc4', U.u4, UT_COLORS);
+mkBars('u5', U.u5, 3, true);
+mkBars('u6', U.u6, 8, true); mkPie('uc6', U.u6, UT_COLORS);
+mkBars('u7', U.u7, 8, true); mkPie('uc7', U.u7, UT_COLORS);
+mkBars('u8', U.u8, 8, true); mkPie('uc8', U.u8, UT_COLORS);
+mkBars('u9', U.u9, 8, true);
+mkBars('u10', U.u10, 8, true); mkPie('uc10', U.u10, UT_COLORS);
+mkBars('u11', U.u11, 8, true); mkPie('uc11', U.u11, UT_COLORS);
+mkBars('u12', U.u12, 8, true); mkPie('uc12', U.u12, UT_COLORS);
+mkBars('u13', U.u13, 8, true); mkPie('uc13', U.u13, UT_COLORS);
+mkBars('u14', U.u14, 8, true);
+mkBars('u15', U.u15, 8, true); mkPie('uc15', U.u15, UT_COLORS);
+mkBars('u16', U.u16_chart, 8, true);
+mkPie('uc16_pie', U.u16_chart, UT_COLORS);
+mkBars('u17', U.u17, 8, true); mkPie('uc17', U.u17, UT_COLORS);
+mkOpenTexts('u18', U.u18_open);
+mkBars('u19', U.u19, 8, true); mkPie('uc19', U.u19, UT_COLORS);
+mkOpenTexts('u20', U.u20_open);
+mkBars('u21', U.u21, 8, true); mkPie('uc21', U.u21, UT_COLORS);
+mkBars('u22', U.u22, 8, true);
+mkBars('u23', U.u23, 8, true); mkPie('uc23', U.u23, UT_COLORS);
+mkBars('u24', U.u24, 8, true);
+mkBars('u25', U.u25, 8, true); mkPie('uc25', U.u25, UT_COLORS);
+mkBars('u26', U.u26, 8, true); mkPie('uc26', U.u26, UT_COLORS);
+mkBars('u40', U.u40, 8, true);
+mkBars('u41', U.u41, 8, true);
+mkOpenTexts('u42', U.u42_open);
+mkOpenTexts('u43', U.u43_open);
+mkOpenTexts('u44', U.u44_open);
+
+
+
+const container = document.getElementById('likert-individual');
+container.innerHTML = '';
+
+U.likert.forEach((item, idx) => {
+
+  const qNum = idx + 27;
+  const canvasId = `chart-Q${qNum}`;
+  const barId = `bars-Q${qNum}`;
+
+  // 퍼센트용 데이터 변환
+  const likertData = {
+    '탐색 원활': item.ok,
+    '약간 불편': item.mild,
+    '많이 불편': item.bad,
+    '사용 불가': item.fail
+  };
+
+  // 카드 생성 (좌 bar + 우 도넛)
+  container.innerHTML += `
+    <div class="qcard ut">
+      <div class="q-meta">
+        <span class="q-num">Q${qNum}</span>
+        <span class="q-type type-likert">Likert</span>
+      </div>
+
+      <div class="q-title">
+        ${item.q.replace(/^Q\\d+\\s*·\\s*/, '')}
+      </div>
+
+      <div class="g2">
+        <div class="bar-list" id="${barId}"></div>
+
+        <div class="chart-box h240">
+          <canvas id="${canvasId}"></canvas>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // 좌측 퍼센트 막대
+  setTimeout(()=>{
+
+    mkBars(barId, likertData, 8, true);
+
+    // 우측 도넛
+    new Chart(
+      document.getElementById(canvasId),
+      {
+        type:'doughnut',
+        data:{
+          labels:[
+            `탐색 원활 (${item.ok}명)`,
+            `약간 불편 (${item.mild}명)`,
+            `많이 불편 (${item.bad}명)`,
+            `사용 불가 (${item.fail}명)`
+          ],
+          datasets:[{
+            data:[
+              item.ok,
+              item.mild,
+              item.bad,
+              item.fail
+            ],
+            backgroundColor:[
+              '#3b5bdb',
+              '#ffd43b',
+              '#ff6b6b',
+              '#51cf66'
+            ],
+            borderColor:'#fff',
+            borderWidth:2
+          }]
+        },
+        options:{
+          responsive:true,
+          maintainAspectRatio:false,
+          cutout:'52%',
+          plugins:{
+            legend:{
+              position:'bottom',
+              labels:{
+                font:{size:11},
+                padding:12,
+                boxWidth:12
+              }
+            }
+          }
+        }
+      }
+    );
+
+  },100);
+
+});
+
+</script>
+</body>
+</html>
